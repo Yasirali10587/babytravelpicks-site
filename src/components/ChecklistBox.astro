@@ -1,19 +1,21 @@
 ---
-// A printable-looking checklist. Items are plain strings.
+import Icon from './Icon.astro';
 interface Props { title: string; items: string[]; note?: string }
 const { title, items, note } = Astro.props;
 ---
-<section class="not-prose my-8 rounded-3xl border-2 border-dashed border-clay/40 bg-peach/50 p-5 sm:p-6">
-  <h3 class="text-lg font-bold">📝 {title}</h3>
-  <ul class="mt-3 space-y-2">
+<section class="not-prose my-8 rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-7">
+  <h3 class="flex items-center gap-2.5 font-serif text-xl font-semibold">
+    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-accent"><Icon name="list" size={18} /></span>{title}
+  </h3>
+  <ul class="mt-4 space-y-1">
     {items.map((item) => (
       <li>
-        <label class="flex cursor-pointer items-start gap-3">
-          <input type="checkbox" class="mt-1.5 h-5 w-5 shrink-0 accent-[#b4472a]" />
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-canvas">
+          <input type="checkbox" class="mt-1 h-5 w-5 shrink-0 cursor-pointer rounded accent-[#3d6b55]" />
           <span>{item}</span>
         </label>
       </li>
     ))}
   </ul>
-  {note && <p class="mt-4 text-sm text-ink-soft">{note}</p>}
+  {note && <p class="mt-4 rounded-xl bg-sand px-4 py-3 text-sm text-muted">{note}</p>}
 </section>

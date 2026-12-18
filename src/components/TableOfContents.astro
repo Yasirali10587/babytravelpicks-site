@@ -1,0 +1,31 @@
+---
+// Sticky on desktop, collapsible on mobile. Pure HTML, no JavaScript.
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+interface Props { headings: MarkdownHeading[]; hasFaq?: boolean; variant: 'mobile' | 'desktop' }
+const { headings, hasFaq = false, variant } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length > 0 && variant === 'mobile' && (
+    <details class="card mb-8">
+      <summary class="flex cursor-pointer items-center justify-between px-5 py-4 font-semibold">
+        <span class="flex items-center gap-2"><Icon name="list" size={18} class="text-accent" /> In this guide</span>
+        <Icon name="chevron" size={18} class="chev text-muted" />
+      </summary>
+      <ol class="space-y-1 px-5 pb-5 text-sm">
+        {items.map((h) => <li class={h.depth === 3 ? 'pl-4' : ''}><a href={`#${h.slug}`} class="block py-1 text-ink no-underline hover:text-accent">{h.text}</a></li>)}
+        {hasFaq && <li><a href="#faq" class="block py-1 text-ink no-underline hover:text-accent">Frequently asked questions</a></li>}
+      </ol>
+    </details>
+)}
+{items.length > 0 && variant === 'desktop' && (
+    <nav aria-label="Table of contents" class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+      <p class="eyebrow mb-3">In this guide</p>
+      <ol class="space-y-1 border-l border-line text-sm">
+        {items.map((h) => (
+          <li><a href={`#${h.slug}`} class:list={['-ml-px block border-l-2 border-transparent py-1.5 text-muted no-underline hover:border-accent hover:text-ink', h.depth === 3 ? 'pl-7' : 'pl-4']}>{h.text}</a></li>
+        ))}
+        {hasFaq && <li><a href="#faq" class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-muted no-underline hover:border-accent hover:text-ink">Frequently asked questions</a></li>}
+      </ol>
+    </nav>
+)}

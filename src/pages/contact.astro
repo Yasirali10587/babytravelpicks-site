@@ -1,20 +1,22 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
 import { SITE } from '../lib/site';
 ---
 <PageLayout
   title="Contact BabyTravelPicks"
-  description="Get in touch with BabyTravelPicks with questions, corrections or ideas for baby travel guides. We read every email."
+  heading="Contact"
+  lead="The easiest way to reach us is by email. We aim to reply within a few working days."
+  description="Contact BabyTravelPicks with questions, corrections or ideas for baby travel guides. Email is the best way to reach us."
 >
-  <p>The easiest way to reach us is by email. We try to reply within a few working days.</p>
-  <p class="not-prose my-6">
-    <a href={`mailto:${SITE.email}?subject=Hello%20BabyTravelPicks`} class="btn-amazon">✉️ Email {SITE.email}</a>
+  <p class="not-prose">
+    <a href={`mailto:${SITE.email}?subject=Hello%20BabyTravelPicks`} class="btn btn-primary"><Icon name="mail" size={18} /> Email {SITE.email}</a>
   </p>
   <h2>Good reasons to write</h2>
   <ul>
-    <li>You found a mistake or an out-of-date link.</li>
-    <li>You have an idea for a guide or checklist.</li>
-    <li>You are a baby brand and want to talk about a partnership.</li>
+    <li>You found a mistake or an out-of-date detail.</li>
+    <li>You have an idea for a guide or a checklist.</li>
+    <li>You are a baby brand and want to talk about a partnership. Please note that we do not sell guide placement.</li>
   </ul>
-  <p>We cannot give medical advice or product-safety advice by email. Please speak to your doctor or the product maker for that.</p>
+  <p>We cannot give medical advice or product-safety advice by email. Please speak to your doctor or the product's manufacturer for that.</p>
 </PageLayout>

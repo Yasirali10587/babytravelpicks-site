@@ -1,12 +1,15 @@
 ---
 // Simple text page (About, Privacy, etc.)
 import BaseLayout from './BaseLayout.astro';
-interface Props { title: string; description: string; heading?: string; noindex?: boolean }
-const { title, description, heading = title, noindex } = Astro.props;
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+interface Props { title: string; description: string; heading?: string; lead?: string; noindex?: boolean }
+const { title, description, heading = title, lead, noindex } = Astro.props;
 ---
 <BaseLayout title={title} description={description} noindex={noindex}>
-  <div class="mx-auto max-w-3xl px-4 py-12">
-    <h1 class="text-3xl font-bold sm:text-4xl">{heading}</h1>
-    <div class="prose prose-lg mt-6 max-w-none"><slot /></div>
+  <div class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: heading }]} />
+    <h1 class="mt-4 text-4xl font-semibold sm:text-5xl">{heading}</h1>
+    {lead && <p class="mt-4 text-lg text-muted">{lead}</p>}
+    <div class="prose prose-lg mt-8 max-w-none"><slot /></div>
   </div>
 </BaseLayout>

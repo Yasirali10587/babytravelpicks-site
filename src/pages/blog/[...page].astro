@@ -4,34 +4,35 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Pagination from '../../components/Pagination.astro';
-import { PAGE_SIZE } from '../../lib/site';
+import CategoryChips from '../../components/CategoryChips.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { PAGE_SIZE, SITE } from '../../lib/site';
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const articles = (await getCollection('articles')).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+  const articles = (await getCollection('articles')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return paginate(articles, { pageSize: PAGE_SIZE });
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 const n = page.currentPage;
-const title = n === 1 ? 'Baby Travel Guides & Gear Reviews' : `Baby Travel Guides, Page ${n}`;
-const description =
-  n === 1
-    ? 'Browse all BabyTravelPicks guides: travel strollers, car seats, travel cribs, baby carriers, diaper bags and packing checklists.'
-    : `More baby travel gear guides and checklists from BabyTravelPicks (page ${n} of ${page.lastPage}).`;
+const title = n === 1 ? 'All Baby Travel Guides & Gear Reviews' : `Baby Travel Guides, Page ${n}`;
+const description = n === 1
+  ? 'Browse every BabyTravelPicks guide: travel strollers, car seats, travel cribs, baby carriers, diaper bags and packing checklists.'
+  : `More baby travel gear guides and checklists from BabyTravelPicks (page ${n} of ${page.lastPage}).`;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description,
+  url: `${SITE.url}${Astro.url.pathname}`, isPartOf: { '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/` },
+};
 ---
-<BaseLayout title={title} description={description}>
-  <div class="mx-auto max-w-6xl px-4 py-12">
-    <h1 class="text-3xl font-bold sm:text-4xl">All guides</h1>
-    <p class="mt-2 max-w-2xl text-ink-soft">Newest first. Pick a guide and travel with a bit more confidence.</p>
-    {page.data.length === 0 ? (
-      <p class="mt-8 text-ink-soft">No guides yet. Check back soon.</p>
-    ) : (
-      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {page.data.map((a) => <ArticleCard article={a} />)}
-      </div>
-    )}
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'All guides' }]} />
+    <h1 class="mt-4 text-4xl font-semibold sm:text-5xl">All guides</h1>
+    <p class="mt-3 max-w-2xl text-lg text-muted">Newest first. Pick a topic to narrow things down.</p>
+    <div class="mt-8"><CategoryChips /></div>
+    {page.data.length === 0
+      ? <p class="mt-10 text-muted">No guides yet. Check back soon.</p>
+      : <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{page.data.map((a) => <ArticleCard article={a} headingLevel="h2" />)}</div>}
     <Pagination current={n} total={page.lastPage} basePath="/blog/" />
   </div>
 </BaseLayout>

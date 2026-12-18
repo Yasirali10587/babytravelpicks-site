@@ -1,0 +1,25 @@
+---
+// "Our quick picks": top 3 at the very top of an article. Data comes from the article's frontmatter.
+import AffiliateButton from './AffiliateButton.astro';
+interface Pick { label: string; name: string; link: string; summary?: string }
+interface Props { picks: Pick[] }
+const { picks } = Astro.props;
+---
+<section aria-labelledby="quick-picks" class="rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-7">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="quick-picks" class="font-serif text-2xl font-semibold">Our quick picks</h2>
+    <span class="hidden text-xs font-semibold uppercase tracking-widest text-muted sm:block">In a hurry?</span>
+  </div>
+  <ol class="mt-5 grid gap-4 md:grid-cols-3">
+    {picks.map((p, i) => (
+      <li class="flex flex-col rounded-2xl bg-canvas p-4 ring-1 ring-line">
+        <span class="inline-flex w-fit items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-dark">
+          <span class="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[0.7rem] text-white">{i + 1}</span>{p.label}
+        </span>
+        <p class="mt-3 font-serif text-lg font-semibold leading-snug">{p.name}</p>
+        {p.summary && <p class="mt-1 flex-1 text-sm text-muted">{p.summary}</p>}
+        <p class="mt-4 empty:hidden"><AffiliateButton href={p.link} class="w-full" srLabel={`for ${p.name}`} /></p>
+      </li>
+    ))}
+  </ol>
+</section>

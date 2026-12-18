@@ -1,17 +1,17 @@
 ---
+import Icon from './Icon.astro';
 interface Props { current: number; total: number; basePath: string }
 const { current, total, basePath } = Astro.props;
 const href = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
 const pages = Array.from({ length: total }, (_, i) => i + 1);
+const base = 'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-4 font-semibold no-underline';
 ---
 {total > 1 && (
-  <nav aria-label="Pagination" class="mt-10 flex flex-wrap items-center justify-center gap-2">
-    {current > 1 && <a href={href(current - 1)} rel="prev" class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">← Newer</a>}
-    {pages.map((n) => (
-      n === current
-        ? <span aria-current="page" class="rounded-full bg-clay px-4 py-2 font-bold text-white">{n}</span>
-        : <a href={href(n)} class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">{n}</a>
-    ))}
-    {current < total && <a href={href(current + 1)} rel="next" class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">Older →</a>}
+  <nav aria-label="Pagination" class="mt-12 flex flex-wrap items-center justify-center gap-2">
+    {current > 1 && <a href={href(current - 1)} rel="prev" class={`${base} border border-line bg-surface hover:border-accent`}>← Newer</a>}
+    {pages.map((n) => n === current
+      ? <span aria-current="page" class={`${base} bg-accent text-white`}>{n}</span>
+      : <a href={href(n)} class={`${base} border border-line bg-surface text-ink hover:border-accent`}>{n}</a>)}
+    {current < total && <a href={href(current + 1)} rel="next" class={`${base} border border-line bg-surface hover:border-accent`}>Older →</a>}
   </nav>
 )}

@@ -1,0 +1,25 @@
+---
+// Maps a short name to a Lucide icon (only the icons we use get bundled).
+import {
+  Baby, Car, BedDouble, Heart, Backpack, ListChecks, Plane, Search, Menu, X, Clock, ArrowRight,
+  Check, ChevronDown, ChevronRight, ShieldCheck, Scale, RefreshCw, BookOpen, Mail, BadgeCheck,
+  Sparkles, Route, ExternalLink, Minus, Info, Calendar, Users, FileSearch, ThumbsUp, ThumbsDown,
+  Luggage, Leaf, HeartHandshake, Star,
+} from '@lucide/astro';
+
+const icons = {
+  baby: Baby, car: Car, bed: BedDouble, heart: Heart, backpack: Backpack, list: ListChecks,
+  plane: Plane, search: Search, menu: Menu, x: X, clock: Clock, arrow: ArrowRight, check: Check,
+  chevron: ChevronDown, 'chevron-right': ChevronRight, shield: ShieldCheck, scale: Scale,
+  refresh: RefreshCw, book: BookOpen, mail: Mail, badge: BadgeCheck, sparkles: Sparkles,
+  route: Route, external: ExternalLink, minus: Minus, info: Info, calendar: Calendar,
+  users: Users, research: FileSearch, up: ThumbsUp, down: ThumbsDown, luggage: Luggage,
+  leaf: Leaf, handshake: HeartHandshake, star: Star,
+} as const;
+
+export type IconName = keyof typeof icons;
+interface Props { name: string; size?: number; class?: string; strokeWidth?: number }
+const { name, size = 20, class: className, strokeWidth = 2 } = Astro.props;
+const Cmp = icons[name as IconName] ?? Info;
+---
+<Cmp size={size} class={className} stroke-width={strokeWidth} aria-hidden="true" />

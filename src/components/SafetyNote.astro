@@ -1,0 +1,14 @@
+---
+// Use for ANY car seat / crib / sleep safety statement. The rule: only repeat what the
+// manufacturer says, and always link to the source. `sourceUrl` is required on purpose.
+import Icon from './Icon.astro';
+interface Props { sourceName: string; sourceUrl: string }
+const { sourceName, sourceUrl } = Astro.props;
+---
+<aside class="not-prose my-8 flex gap-3 rounded-2xl border border-accent/30 bg-accent-soft p-5">
+  <Icon name="shield" size={22} class="mt-0.5 shrink-0 text-accent" />
+  <div class="text-[0.97rem]">
+    <div><slot /></div>
+    <p class="mt-2 text-sm text-muted">Source: <a href={sourceUrl} target="_blank" rel="noopener" class="font-semibold text-accent underline">{sourceName}</a> (manufacturer information). Always read the manual that came with your product.</p>
+  </div>
+</aside>

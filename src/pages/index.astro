@@ -1,65 +1,139 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import heroArt from '../assets/illustrations/hero-home.svg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import RegistryCallout from '../components/RegistryCallout.astro';
+import NewsletterCta from '../components/NewsletterCta.astro';
+import Icon from '../components/Icon.astro';
 import { CATEGORIES, SITE } from '../lib/site';
 
-const latest = (await getCollection('articles'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 6);
+const all = (await getCollection('articles')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const latest = all.slice(0, 7);
+const [featured, ...rest] = latest;
+const hasArticle = (slug: string) => all.some((a) => a.id === slug);
+const countIn = (cat: string) => all.filter((a) => a.data.category === cat).length;
+
+// "Start here" cards. A card is only a link once there is something to read.
+const startHere = [
+  { title: 'Flying with a baby', blurb: 'What to pack and what to expect at the airport.', icon: 'plane', href: hasArticle('baby-travel-checklist-flight-with-a-baby') ? '/articles/baby-travel-checklist-flight-with-a-baby/' : undefined },
+  { title: 'Road trips with a baby', blurb: 'Stops, sleep and snacks for the long drive.', icon: 'route', href: undefined },
+  { title: 'Choosing a travel stroller', blurb: 'What to look for before you pick one.', icon: 'baby', href: countIn('travel-strollers') ? '/category/travel-strollers/' : undefined },
+  { title: 'Choosing a travel car seat', blurb: 'How to read the label and your airline’s rules.', icon: 'car', href: countIn('travel-car-seats') ? '/category/travel-car-seats/' : undefined },
+];
+
+const trust = [
+  { icon: 'research', title: 'We research, we are upfront', text: 'We read manufacturer specs and manuals and compare independent reviews. We say plainly when we have not tested something ourselves.' },
+  { icon: 'scale', title: 'No paid rankings', text: 'Brands cannot pay to be included or ranked higher. Every pick shows its downsides as well as its strengths.' },
+  { icon: 'refresh', title: 'Dated and kept current', text: 'Each guide shows when it was last updated, and we revisit guides as products and airline rules change.' },
+  { icon: 'shield', title: 'Safety comes from the maker', text: 'For car seats and cribs we only repeat manufacturer information, with a link to the source.' },
+];
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/favicon.svg` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/`, description: SITE.description, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/favicon.svg`, email: SITE.email },
 ];
 ---
 <BaseLayout
-  title="BabyTravelPicks: Baby Travel Gear Guides for New Parents"
+  title="BabyTravelPicks: Calm Baby Travel Gear Guides for New Parents"
   fullTitle
-  description="Simple, honest guides to travel strollers, car seats, travel cribs, carriers, diaper bags and packing checklists for new and expecting parents."
+  description="Clear, honest guides to travel strollers, car seats, travel cribs, carriers, diaper bags and packing checklists for new and expecting parents in the US and UK."
   jsonLd={jsonLd}
 >
-  <section class="bg-gradient-to-b from-peach/70 to-cream">
-    <div class="mx-auto max-w-6xl px-4 py-14 text-center sm:py-20">
-      <p class="mx-auto inline-block rounded-full bg-white px-4 py-1 text-sm font-semibold text-clay shadow-sm">For new &amp; expecting parents · US &amp; UK</p>
-      <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-bold sm:text-5xl">Travel with your baby, a little less stress.</h1>
-      <p class="mx-auto mt-4 max-w-2xl text-lg text-ink-soft">
-        Clear guides and checklists for baby travel gear: strollers, car seats, cribs, carriers and diaper bags.
-      </p>
-      <p class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="/blog/" class="btn-amazon">Read the latest guides</a>
-        <a href="/category/checklists/" class="inline-flex min-h-[44px] items-center rounded-full border border-clay px-5 py-2 font-bold text-clay no-underline hover:bg-white">Packing checklists</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="mx-auto max-w-6xl px-4 py-12">
-    <div class="flex items-end justify-between gap-4">
-      <h2 class="text-2xl font-bold sm:text-3xl">Latest guides</h2>
-      <a href="/blog/" class="font-semibold text-clay hover:underline">See all →</a>
-    </div>
-    {latest.length > 0 ? (
-      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {latest.map((a) => <ArticleCard article={a} />)}
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:pb-20 md:pt-16">
+      <div>
+        <p class="eyebrow">For new &amp; expecting parents · US &amp; UK</p>
+        <h1 class="mt-4 text-[2.5rem] font-semibold leading-[1.05] sm:text-6xl">Baby travel gear, explained calmly.</h1>
+        <p class="mt-5 max-w-xl text-lg text-muted">Plain-English guides to strollers, car seats, cribs, carriers and packing lists, so you can pack with confidence and enjoy the trip.</p>
+        <a href="/blog/" class="mt-8 flex max-w-xl items-center gap-3 rounded-full border border-line bg-surface p-2 pl-5 text-left text-muted no-underline shadow-[var(--shadow-soft)] transition hover:border-accent hover:shadow-[var(--shadow-lift)]">
+          <Icon name="search" size={20} class="shrink-0 text-accent" />
+          <span class="flex-1 truncate text-[0.95rem]">Search guides: travel strollers, car seats…</span>
+          <span class="btn btn-primary !min-h-11 !px-5">Browse guides</span>
+        </a>
+        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
+          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> No paid rankings</li>
+          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> Pros and cons, always</li>
+          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> Clear affiliate disclosure</li>
+        </ul>
       </div>
-    ) : (
-      <p class="mt-6 text-ink-soft">New guides are coming soon.</p>
-    )}
+      <div class="mx-auto w-full max-w-md md:max-w-none">
+        <Image src={heroArt} alt="Illustration of a baby stroller on a green hill, with a suitcase, clouds and an airplane in a soft sky" width={640} height={600} loading="eager" fetchpriority="high" class="h-auto w-full" />
+      </div>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 pb-6">
-    <h2 class="text-2xl font-bold sm:text-3xl">Browse by topic</h2>
-    <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+  <!-- Start here -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="start-here">
+    <h2 id="start-here" class="text-2xl font-semibold sm:text-3xl">Start here</h2>
+    <p class="mt-1 text-muted">The questions most parents ask first.</p>
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {startHere.map((s) => {
+        const Tag = s.href ? 'a' : 'div';
+        return (
+          <Tag href={s.href} class:list={['card flex flex-col p-5 text-ink no-underline', !s.href && 'border-dashed shadow-none']}>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Icon name={s.icon} size={22} /></span>
+            <h3 class="mt-4 font-serif text-lg font-semibold leading-snug">{s.title}</h3>
+            <p class="mt-1 flex-1 text-sm text-muted">{s.blurb}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-accent">
+              {s.href ? <>Read the guide <Icon name="arrow" size={16} /></> : <span class="rounded-full bg-sand px-3 py-1 text-xs text-muted">Coming soon</span>}
+            </span>
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="topics">
+    <h2 id="topics" class="text-2xl font-semibold sm:text-3xl">Browse by topic</h2>
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
       {CATEGORIES.map((c) => (
-        <a href={`/category/${c.slug}/`} class="rounded-3xl border border-sand-dark bg-white p-5 text-ink no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-clay hover:shadow-md">
-          <span class="text-3xl" aria-hidden="true">{c.icon}</span>
-          <h3 class="mt-2 text-lg font-bold">{c.name}</h3>
-          <p class="mt-1 hidden text-sm text-ink-soft sm:block">{c.blurb}</p>
+        <a href={`/category/${c.slug}/`} class="card flex flex-col p-4 text-ink no-underline sm:p-6">
+          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-accent"><Icon name={c.icon} size={22} /></span>
+          <h3 class="mt-4 font-serif text-lg font-semibold leading-snug">{c.name}</h3>
+          <p class="mt-1 hidden text-sm text-muted sm:block">{c.blurb}</p>
         </a>
       ))}
     </div>
   </section>
 
-  <div class="mx-auto max-w-6xl px-4"><RegistryCallout /></div>
+  <!-- Latest guides -->
+  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="latest">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="latest" class="text-2xl font-semibold sm:text-3xl">Latest guides</h2>
+      <a href="/blog/" class="inline-flex items-center gap-1 text-sm font-bold text-accent no-underline hover:underline">All guides <Icon name="arrow" size={16} /></a>
+    </div>
+    {featured ? (
+      <div class="mt-6 space-y-6">
+        <ArticleCard article={featured} featured />
+        {rest.length > 0 && <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{rest.map((a) => <ArticleCard article={a} />)}</div>}
+      </div>
+    ) : <p class="mt-6 text-muted">New guides are on the way.</p>}
+  </section>
+
+  <!-- Why trust us -->
+  <section class="mt-20 bg-sand/70 py-16" aria-labelledby="trust">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <p class="eyebrow">Why trust us</p>
+      <h2 id="trust" class="mt-2 max-w-2xl text-2xl font-semibold sm:text-4xl">Honest guides that put parents first</h2>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {trust.map((t) => (
+          <div>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-accent shadow-[var(--shadow-soft)]"><Icon name={t.icon} size={22} /></span>
+            <h3 class="mt-4 font-serif text-lg font-semibold">{t.title}</h3>
+            <p class="mt-2 text-sm text-muted">{t.text}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-10"><a href="/about/" class="btn btn-ghost">How we research <Icon name="arrow" size={16} /></a></p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <RegistryCallout />
+    <NewsletterCta />
+  </div>
 </BaseLayout>

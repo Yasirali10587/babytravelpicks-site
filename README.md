@@ -1,6 +1,6 @@
 # BabyTravelPicks
 
-A small, fast website about baby travel gear. Built with Astro and Tailwind CSS.
+A fast, calm affiliate site about baby travel gear. Built with Astro and Tailwind CSS.
 
 ## Run it on your computer
 
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:4321 in your browser.
+Open http://localhost:4321.
 
 To test the real final site:
 
@@ -28,9 +28,10 @@ npm run preview
 
 ## How to add a new article
 
-1. Make a new file in `src/content/articles/`. Name it like the web address you want.
+1. Make a new file in `src/content/articles/`. The file name becomes the web address.
    Example: `best-travel-strollers.mdx` becomes `/articles/best-travel-strollers/`.
-2. Put this at the very top of the file:
+2. Put your hero picture in `src/assets/heroes/` (16:9, at least 1280 px wide).
+3. Start the file with this block:
 
 ```md
 ---
@@ -39,21 +40,29 @@ description: "One or two sentences for Google. Under 170 letters."
 date: 2026-12-20
 updated: 2026-12-20
 category: travel-strollers
-heroImage: /images/your-image.jpg
-heroImageAlt: "Short description of the image"
+heroImage: ../../assets/heroes/your-image.jpg
+heroImageAlt: "Describe the picture in one short sentence"
+quickPicks:            # optional: the "Our quick picks" box (max 3)
+  - label: "Best overall"
+    name: "Product name"
+    link: "AMAZON_LINK_product-slug"
+    summary: "One short sentence."
+faqs:                  # optional: FAQ accordion + FAQ schema for Google
+  - q: "A question parents ask?"
+    a: "A short, honest answer."
+bestOfList: false      # set true for "best X" guides to add ItemList schema
 ---
 ```
 
-3. `category` must be one of: `travel-strollers`, `travel-car-seats`, `travel-cribs`, `baby-carriers`, `diaper-bags`, `checklists`.
-4. Put your image in `public/images/`. Use a 1200 x 630 picture.
-5. Write your article under the top block. Use `.mdx` if you want to use the building blocks below.
-6. Save. The article shows up on the home page, blog list and its category page by itself.
+4. `category` must be one of: `travel-strollers`, `travel-car-seats`, `travel-cribs`, `baby-carriers`, `diaper-bags`, `checklists`.
+5. Write the article below the block. Use `##` for main headings and `###` for smaller ones. The table of contents is made for you. Do not use `#` (the title is already the H1).
+6. Save. The article, its category page, related guides, the sitemap and its social-share image appear by themselves.
 
-The affiliate disclosure line at the top of each article is added automatically.
+The affiliate disclosure line, author box, reading time and "updated" date are added automatically.
 
-### Building blocks (components)
+### Building blocks for `.mdx` articles
 
-Put the imports under the top block, then use them anywhere in the article. See the starter article for full examples.
+Put the imports under the top block (see the starter article for full examples):
 
 ```mdx
 import ProductCard from '../../components/ProductCard.astro';
@@ -61,41 +70,67 @@ import ComparisonTable from '../../components/ComparisonTable.astro';
 import ProsCons from '../../components/ProsCons.astro';
 import ChecklistBox from '../../components/ChecklistBox.astro';
 import AffiliateLink from '../../components/AffiliateLink.astro';
+import SafetyNote from '../../components/SafetyNote.astro';
 ```
 
 - `ProductCard`: name, link, bestFor, pros, cons (optional: image, badge)
 - `ComparisonTable`: columns and rows
-- `ProsCons`: pros and cons lists
-- `ChecklistBox`: title and items
-- `AffiliateLink`: a text link for a product
+- `ProsCons`, `ChecklistBox`, `AffiliateLink`
+- `SafetyNote`: use it for ANY car seat, crib or sleep safety statement. It needs `sourceName` and `sourceUrl`, so every safety line links to the manufacturer.
 
-All of these open links in a new tab with `rel="sponsored nofollow noopener"`. They never show prices. Please do not type prices in your articles.
+## Rules built into the site
+
+- Footer on every page: "As an Amazon Associate I earn from qualifying purchases."
+- All affiliate links open in a new tab with `rel="sponsored nofollow noopener"`.
+- **No prices.** Please do not type prices in articles.
+- **Placeholders are hidden.** Any link that still starts with `AMAZON_LINK_` shows no button and no link on the live site. The build prints a list of the placeholders that are left, with the file for each one. While running `npm run dev` you see a small "Link pending" tag so you remember.
+- Safety facts about car seats and cribs: only from the manufacturer, always with a source link (`SafetyNote`).
 
 ## Add your real Amazon links
 
-The starter article uses placeholders like `AMAZON_LINK_soft-baby-carrier`.
-Replace each one with your real affiliate link.
-To find them all, search the project for `AMAZON_LINK_`.
-Also replace `AMAZON_LINK_baby-registry` in `src/lib/site.ts` (that one is used on the home page).
+1. Run `npm run build` and read the "placeholder" list at the top.
+2. Replace each `AMAZON_LINK_...` with your real link.
+3. The Baby Registry link is in `src/lib/site.ts` (`registryLink`).
 
 ## Things to change once
 
-- Email address, site text and categories: `src/lib/site.ts`
-- Colors: top of `src/styles/global.css`
-- Check the About and Privacy pages so they match how you really run the site.
-  Keep the footer line "As an Amazon Associate I earn from qualifying purchases."
+- Email, author name and site text: `src/lib/site.ts`
+- The domain: `site` in `astro.config.mjs` (everything else reads it from there)
+- Colors and fonts: top of `src/styles/global.css`
+- Newsletter box: built but hidden. Set `newsletterEnabled: true` in `src/lib/site.ts` after you connect a real signup form.
+- Read the About and Privacy pages and make sure they match how you really work.
+
+## Check speed and quality (Lighthouse)
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+In a second terminal:
+
+```bash
+npx lighthouse http://localhost:4321/ --view
+```
+
+Or open the site in Chrome, press F12, choose the "Lighthouse" tab and click "Analyze page load".
 
 ## How to put it online (deploy)
 
-The build makes plain files in the `dist` folder. Any static host works. The easy, free way:
+The build makes plain files in the `dist` folder. Any static host works.
 
-**Cloudflare Pages, Netlify or Vercel**
+**Netlify, Cloudflare Pages or Vercel**
 1. Put this project on GitHub.
 2. In the host, choose "Import a project" and pick your repo.
 3. Build command: `npm run build`
 4. Output folder: `dist`
-5. Deploy. Then add your domain `babytravelpicks.com` in the host's domain settings and follow the DNS steps it shows.
+5. Deploy, then add `babytravelpicks.com` in the host's domain settings and follow its DNS steps.
 
-After it is live:
-- Check `https://babytravelpicks.com/sitemap-index.xml` works.
-- Add that sitemap link in Google Search Console.
+After it is live, open `https://babytravelpicks.com/sitemap-index.xml` and add it in Google Search Console.
+
+## Credits
+
+Illustrations are original drawings made for this site. Fonts (Plus Jakarta Sans, Fraunces) are open source and self-hosted. Icons are from Lucide.

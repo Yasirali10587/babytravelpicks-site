@@ -1,0 +1,26 @@
+---
+import { SITE } from '../lib/site';
+const links = [
+  { href: '/blog/', label: 'All Guides' },
+  { href: '/category/travel-strollers/', label: 'Strollers' },
+  { href: '/category/travel-car-seats/', label: 'Car Seats' },
+  { href: '/category/checklists/', label: 'Checklists' },
+  { href: '/about/', label: 'About' },
+];
+---
+<header class="sticky top-0 z-30 border-b border-sand-dark bg-cream/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <a href="/" class="font-serif text-xl font-bold text-ink no-underline sm:text-2xl">
+      <span aria-hidden="true">🧸</span> Baby<span class="text-clay">Travel</span>Picks
+    </a>
+    <nav aria-label="Main" class="hidden items-center gap-6 md:flex">
+      {links.map((l) => <a href={l.href} class="font-semibold text-ink no-underline hover:text-clay">{l.label}</a>)}
+    </nav>
+    <details class="relative md:hidden">
+      <summary class="flex h-11 cursor-pointer list-none items-center rounded-full border border-sand-dark bg-white px-4 font-semibold [&::-webkit-details-marker]:hidden">Menu</summary>
+      <nav aria-label="Mobile" class="absolute right-0 mt-2 w-56 rounded-2xl border border-sand-dark bg-white p-2 shadow-lg">
+        {links.map((l) => <a href={l.href} class="block rounded-xl px-3 py-3 font-semibold text-ink no-underline hover:bg-sand">{l.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>

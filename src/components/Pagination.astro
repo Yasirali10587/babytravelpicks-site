@@ -1,0 +1,17 @@
+---
+interface Props { current: number; total: number; basePath: string }
+const { current, total, basePath } = Astro.props;
+const href = (n: number) => (n === 1 ? basePath : `${basePath}${n}/`);
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+---
+{total > 1 && (
+  <nav aria-label="Pagination" class="mt-10 flex flex-wrap items-center justify-center gap-2">
+    {current > 1 && <a href={href(current - 1)} rel="prev" class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">← Newer</a>}
+    {pages.map((n) => (
+      n === current
+        ? <span aria-current="page" class="rounded-full bg-clay px-4 py-2 font-bold text-white">{n}</span>
+        : <a href={href(n)} class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">{n}</a>
+    ))}
+    {current < total && <a href={href(current + 1)} rel="next" class="rounded-full border border-sand-dark bg-white px-4 py-2 font-semibold hover:bg-sand">Older →</a>}
+  </nav>
+)}

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* Warm, soft, trustworthy palette */
+  --color-cream: #fffaf4;
+  --color-sand: #f7ebdd;
+  --color-sand-dark: #ecd9c3;
+  --color-ink: #3a2f2a;
+  --color-ink-soft: #6b5d55;
+  --color-clay: #b4472a;      /* main accent (buttons, links) - AA contrast on white */
+  --color-clay-dark: #8f3720;
+  --color-peach: #fde3d3;
+  --color-sage: #e4efe3;
+  --color-sage-dark: #2f6b3f;
+  --color-rose: #fbe4e1;
+  --color-rose-dark: #9b2f2a;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--color-ink); line-height: 1.2; }
+  a { text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--color-clay); outline-offset: 2px; border-radius: 4px; }
+}
+
+/* Article text styling */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-ink-soft);
+  --tw-prose-links: var(--color-clay);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-ink-soft);
+  --tw-prose-bullets: var(--color-clay);
+  --tw-prose-hr: var(--color-sand-dark);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-clay);
+  --tw-prose-captions: var(--color-ink-soft);
+  --tw-prose-th-borders: var(--color-sand-dark);
+  --tw-prose-td-borders: var(--color-sand-dark);
+  font-size: 1.0625rem;
+}
+.prose h1, .prose h2, .prose h3 { font-family: var(--font-serif); }
+.prose a { font-weight: 600; }
+.prose a:hover { color: var(--color-clay-dark); }
+.prose img { border-radius: 1rem; }
+
+/* Buttons */
+.btn-amazon {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  background: var(--color-clay); color: #fff !important; font-weight: 700;
+  padding: .7rem 1.25rem; border-radius: 9999px; text-decoration: none !important;
+  transition: background .15s ease, transform .15s ease; min-height: 44px;
+}
+.btn-amazon:hover { background: var(--color-clay-dark); transform: translateY(-1px); }

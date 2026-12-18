@@ -1,0 +1,34 @@
+---
+// Simple comparison table. No price column on purpose.
+// columns: header labels for the middle columns, e.g. ["Weight feel", "Best for"]
+// rows: { name, link, values: [...] } - values match the columns in order.
+import { AFFILIATE_REL } from '../lib/site';
+interface Row { name: string; link: string; values: string[] }
+interface Props { columns: string[]; rows: Row[]; caption?: string }
+const { columns, rows, caption } = Astro.props;
+---
+<div class="not-prose relative my-8 overflow-x-auto rounded-2xl border border-sand-dark bg-white shadow-sm">
+  <table class="w-full min-w-[34rem] border-collapse text-left text-[0.95rem]">
+    {caption && <caption class="bg-sand px-4 py-3 text-left font-bold">{caption}</caption>}
+    <thead class="bg-sand text-sm">
+      <tr>
+        <th scope="col" class="px-4 py-3 font-bold">Product</th>
+        {columns.map((c) => <th scope="col" class="px-4 py-3 font-bold">{c}</th>)}
+        <th scope="col" class="px-4 py-3 font-bold"><span class="sr-only">Link</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class="border-t border-sand-dark align-top">
+          <th scope="row" class="px-4 py-3 font-semibold">{r.name}</th>
+          {r.values.map((v) => <td class="px-4 py-3">{v}</td>)}
+          <td class="px-4 py-3">
+            <a href={r.link} target="_blank" rel={AFFILIATE_REL} class="font-bold text-clay underline">
+              Check on Amazon<span class="sr-only"> for {r.name}</span>
+            </a>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

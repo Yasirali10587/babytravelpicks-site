@@ -1,0 +1,86 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, categoryBySlug, formatDate } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}) satisfies GetStaticPaths;
+
+const { article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+const cat = categoryBySlug(data.category);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(data.heroImage, Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.title,
+    description: data.description,
+    image: [imageUrl],
+    datePublished: data.date.toISOString(),
+    dateModified: (data.updated ?? data.date).toISOString(),
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/favicon.svg` },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
+      ...(cat ? [{ '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/category/${cat.slug}/` }] : []),
+      { '@type': 'ListItem', position: cat ? 3 : 2, name: data.title, item: url },
+    ],
+  },
+];
+---
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  image={data.heroImage}
+  type="article"
+  publishedTime={data.date}
+  modifiedTime={data.updated ?? data.date}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+    <p class="rounded-2xl bg-sand px-4 py-3 text-sm text-ink-soft" data-affiliate-disclosure>
+      <strong class="text-ink">Disclosure:</strong> This page contains affiliate links. If you buy through them, we may earn a small commission at no extra cost to you.
+      <a href="/affiliate-disclosure/" class="font-semibold text-clay underline">Read our affiliate disclosure</a>.
+    </p>
+
+    <nav aria-label="Breadcrumb" class="mt-6 text-sm text-ink-soft">
+      <a href="/" class="hover:text-clay">Home</a> ›
+      {cat && <><a href={`/category/${cat.slug}/`} class="hover:text-clay">{cat.name}</a> › </>}
+      <span aria-current="page">Guide</span>
+    </nav>
+
+    <h1 class="mt-3 text-3xl font-bold sm:text-4xl">{data.title}</h1>
+    <p class="mt-3 text-lg text-ink-soft">{data.description}</p>
+    <p class="mt-3 text-sm text-ink-soft">
+      Published <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+      {data.updated && <> · Updated <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time></>}
+    </p>
+
+    <img src={data.heroImage} alt={data.heroImageAlt} width="1200" height="630" fetchpriority="high" decoding="async"
+      class="mt-6 aspect-[1200/630] w-full rounded-3xl object-cover" />
+
+    <div class="prose prose-lg mt-8 max-w-none">
+      <Content />
+    </div>
+
+    <p class="mt-10 rounded-2xl border border-sand-dark bg-white p-4 text-sm text-ink-soft">
+      General information only, not medical or safety advice. Always follow the instructions that come with your gear and check your airline's current rules before you travel.
+    </p>
+  </article>
+</BaseLayout>

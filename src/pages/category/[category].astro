@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { CATEGORIES } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+  const all = (await getCollection('articles')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category, articles: all.filter((a) => a.data.category === category.slug) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { category, articles } = Astro.props;
+---
+<BaseLayout
+  title={`${category.name}: Guides for Parents`}
+  description={`${category.blurb} Read our ${category.name.toLowerCase()} guides for new and expecting parents.`}
+>
+  <div class="mx-auto max-w-6xl px-4 py-12">
+    <p class="text-3xl" aria-hidden="true">{category.icon}</p>
+    <h1 class="mt-1 text-3xl font-bold sm:text-4xl">{category.name}</h1>
+    <p class="mt-2 max-w-2xl text-ink-soft">{category.blurb}</p>
+    {articles.length > 0 ? (
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((a) => <ArticleCard article={a} />)}
+      </div>
+    ) : (
+      <p class="mt-8 rounded-2xl bg-sand p-6 text-ink-soft">Guides for this topic are coming soon. In the meantime, <a href="/blog/" class="font-semibold text-clay underline">browse all guides</a>.</p>
+    )}
+  </div>
+</BaseLayout>

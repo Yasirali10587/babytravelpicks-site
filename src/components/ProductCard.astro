@@ -1,0 +1,51 @@
+---
+// Product card: name, image, pros, cons, best for, "Check on Amazon" button.
+// No prices on purpose.
+import { AFFILIATE_REL } from '../lib/site';
+interface Props {
+  name: string;
+  link: string;          // e.g. AMAZON_LINK_my-product-slug
+  image?: string;        // path in /public, optional
+  imageAlt?: string;
+  pros: string[];
+  cons: string[];
+  bestFor: string;
+  badge?: string;        // e.g. "Our pick"
+}
+const { name, link, image, imageAlt = '', pros, cons, bestFor, badge } = Astro.props;
+const img = image ?? '/images/product-placeholder.svg';
+---
+<article class="not-prose my-8 overflow-hidden rounded-3xl border border-sand-dark bg-white shadow-sm">
+  <div class="grid gap-0 sm:grid-cols-[220px_1fr]">
+    <div class="relative flex items-center justify-center bg-sand p-4">
+      {badge && (
+        <span class="absolute left-3 top-3 rounded-full bg-clay px-3 py-1 text-xs font-bold text-white">{badge}</span>
+      )}
+      <img src={img} alt={imageAlt || name} width="220" height="220" loading="lazy" decoding="async"
+        class="h-44 w-44 rounded-2xl object-contain sm:h-48 sm:w-48" />
+    </div>
+    <div class="p-5 sm:p-6">
+      <h3 class="text-xl font-bold">{name}</h3>
+      <p class="mt-1 text-sm font-semibold text-sage-dark">
+        <span aria-hidden="true">★</span> Best for: <span class="font-normal text-ink">{bestFor}</span>
+      </p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wide text-sage-dark">Pros</p>
+          <ul class="mt-1 space-y-1 text-[0.95rem]">
+            {pros.map((p) => <li class="flex gap-2"><span class="text-sage-dark" aria-hidden="true">✓</span><span>{p}</span></li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wide text-rose-dark">Cons</p>
+          <ul class="mt-1 space-y-1 text-[0.95rem]">
+            {cons.map((c) => <li class="flex gap-2"><span class="text-rose-dark" aria-hidden="true">–</span><span>{c}</span></li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="mt-5">
+        <a href={link} target="_blank" rel={AFFILIATE_REL} class="btn-amazon">Check on Amazon <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </div>
+</article>

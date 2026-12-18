@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page Not Found" description="Sorry, we could not find that page. Try the latest baby travel guides on BabyTravelPicks." noindex>
+  <div class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <p class="text-6xl" aria-hidden="true">🧸</p>
+    <h1 class="mt-4 text-3xl font-bold sm:text-4xl">Oops, this page took a nap.</h1>
+    <p class="mt-3 text-ink-soft">We could not find what you were looking for. It may have moved.</p>
+    <p class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="/" class="btn-amazon">Go home</a>
+      <a href="/blog/" class="inline-flex min-h-[44px] items-center rounded-full border border-clay px-5 py-2 font-bold text-clay no-underline hover:bg-white">Browse guides</a>
+    </p>
+  </div>
+</BaseLayout>

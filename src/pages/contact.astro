@@ -1,0 +1,20 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../lib/site';
+---
+<PageLayout
+  title="Contact BabyTravelPicks"
+  description="Get in touch with BabyTravelPicks with questions, corrections or ideas for baby travel guides. We read every email."
+>
+  <p>The easiest way to reach us is by email. We try to reply within a few working days.</p>
+  <p class="not-prose my-6">
+    <a href={`mailto:${SITE.email}?subject=Hello%20BabyTravelPicks`} class="btn-amazon">✉️ Email {SITE.email}</a>
+  </p>
+  <h2>Good reasons to write</h2>
+  <ul>
+    <li>You found a mistake or an out-of-date link.</li>
+    <li>You have an idea for a guide or checklist.</li>
+    <li>You are a baby brand and want to talk about a partnership.</li>
+  </ul>
+  <p>We cannot give medical advice or product-safety advice by email. Please speak to your doctor or the product maker for that.</p>
+</PageLayout>

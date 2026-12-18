@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { PAGE_SIZE } from '../../lib/site';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const articles = (await getCollection('articles')).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  return paginate(articles, { pageSize: PAGE_SIZE });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const n = page.currentPage;
+const title = n === 1 ? 'Baby Travel Guides & Gear Reviews' : `Baby Travel Guides, Page ${n}`;
+const description =
+  n === 1
+    ? 'Browse all BabyTravelPicks guides: travel strollers, car seats, travel cribs, baby carriers, diaper bags and packing checklists.'
+    : `More baby travel gear guides and checklists from BabyTravelPicks (page ${n} of ${page.lastPage}).`;
+---
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto max-w-6xl px-4 py-12">
+    <h1 class="text-3xl font-bold sm:text-4xl">All guides</h1>
+    <p class="mt-2 max-w-2xl text-ink-soft">Newest first. Pick a guide and travel with a bit more confidence.</p>
+    {page.data.length === 0 ? (
+      <p class="mt-8 text-ink-soft">No guides yet. Check back soon.</p>
+    ) : (
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {page.data.map((a) => <ArticleCard article={a} />)}
+      </div>
+    )}
+    <Pagination current={n} total={page.lastPage} basePath="/blog/" />
+  </div>
+</BaseLayout>

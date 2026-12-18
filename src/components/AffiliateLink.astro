@@ -1,0 +1,7 @@
+---
+// A text link to a product. Always opens in a new tab with the right rel values.
+import { AFFILIATE_REL } from '../lib/site';
+interface Props { href: string; class?: string }
+const { href, class: className } = Astro.props;
+---
+<a href={href} target="_blank" rel={AFFILIATE_REL} class={className}><slot /></a>

@@ -1,0 +1,25 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE } from '../lib/site';
+---
+<PageLayout
+  title="Privacy Policy"
+  description="How BabyTravelPicks handles your information: what we collect, cookies, affiliate links and your rights in the US and UK."
+>
+  <p><em>Last updated: December 2026</em></p>
+  <p>This page explains what happens to your information when you visit babytravelpicks.com.</p>
+  <h2>What we collect</h2>
+  <p>We do not ask you to create an account and we do not run a comment form or newsletter signup. If you email us, we receive your email address and message, and we use them only to reply.</p>
+  <h2>Server logs and analytics</h2>
+  <p>Our hosting provider may keep basic technical logs (such as IP address, browser type and pages visited) for security and to keep the site running. If we add an analytics tool in the future, we will update this page.</p>
+  <h2>Cookies and third parties</h2>
+  <p>This site itself sets no tracking cookies. When you click an affiliate link, the other site (for example Amazon) may set its own cookies so that a purchase can be linked to us. Those sites have their own privacy policies.</p>
+  <h2>Affiliate links</h2>
+  <p>Some links on this site are affiliate links. See our <a href="/affiliate-disclosure/">affiliate disclosure</a>.</p>
+  <h2>Your rights</h2>
+  <p>Depending on where you live (for example the UK or the US states with privacy laws), you may have the right to ask what data we hold about you, to correct it, or to ask us to delete it. Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will help.</p>
+  <h2>Children</h2>
+  <p>This site is written for adults. We do not knowingly collect information from children.</p>
+  <h2>Changes</h2>
+  <p>We may update this policy. The date at the top shows when it last changed.</p>
+</PageLayout>

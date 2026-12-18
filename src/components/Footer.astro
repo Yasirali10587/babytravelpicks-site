@@ -1,0 +1,33 @@
+---
+import { SITE, CATEGORIES } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="mt-16 border-t border-sand-dark bg-sand">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+    <div>
+      <p class="font-serif text-xl font-bold">BabyTravelPicks</p>
+      <p class="mt-2 text-sm text-ink-soft">{SITE.tagline}. Made for new and expecting parents in the US and UK.</p>
+    </div>
+    <nav aria-label="Categories">
+      <p class="font-bold">Topics</p>
+      <ul class="mt-2 space-y-1 text-sm">
+        {CATEGORIES.map((c) => <li><a href={`/category/${c.slug}/`} class="text-ink-soft hover:text-clay">{c.name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Site">
+      <p class="font-bold">About the site</p>
+      <ul class="mt-2 space-y-1 text-sm">
+        <li><a href="/about/" class="text-ink-soft hover:text-clay">About</a></li>
+        <li><a href="/contact/" class="text-ink-soft hover:text-clay">Contact</a></li>
+        <li><a href="/affiliate-disclosure/" class="text-ink-soft hover:text-clay">Affiliate Disclosure</a></li>
+        <li><a href="/privacy-policy/" class="text-ink-soft hover:text-clay">Privacy Policy</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-sand-dark">
+    <div class="mx-auto max-w-6xl px-4 py-5 text-sm text-ink-soft">
+      <p class="font-semibold text-ink">As an Amazon Associate I earn from qualifying purchases.</p>
+      <p class="mt-1">© {year} BabyTravelPicks. Information here is general and is not medical or safety advice.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import RegistryCallout from '../components/RegistryCallout.astro';
+import { CATEGORIES, SITE } from '../lib/site';
+
+const latest = (await getCollection('articles'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 6);
+
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/favicon.svg` },
+];
+---
+<BaseLayout
+  title="BabyTravelPicks: Baby Travel Gear Guides for New Parents"
+  fullTitle
+  description="Simple, honest guides to travel strollers, car seats, travel cribs, carriers, diaper bags and packing checklists for new and expecting parents."
+  jsonLd={jsonLd}
+>
+  <section class="bg-gradient-to-b from-peach/70 to-cream">
+    <div class="mx-auto max-w-6xl px-4 py-14 text-center sm:py-20">
+      <p class="mx-auto inline-block rounded-full bg-white px-4 py-1 text-sm font-semibold text-clay shadow-sm">For new &amp; expecting parents · US &amp; UK</p>
+      <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-bold sm:text-5xl">Travel with your baby, a little less stress.</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-ink-soft">
+        Clear guides and checklists for baby travel gear: strollers, car seats, cribs, carriers and diaper bags.
+      </p>
+      <p class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="/blog/" class="btn-amazon">Read the latest guides</a>
+        <a href="/category/checklists/" class="inline-flex min-h-[44px] items-center rounded-full border border-clay px-5 py-2 font-bold text-clay no-underline hover:bg-white">Packing checklists</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12">
+    <div class="flex items-end justify-between gap-4">
+      <h2 class="text-2xl font-bold sm:text-3xl">Latest guides</h2>
+      <a href="/blog/" class="font-semibold text-clay hover:underline">See all →</a>
+    </div>
+    {latest.length > 0 ? (
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {latest.map((a) => <ArticleCard article={a} />)}
+      </div>
+    ) : (
+      <p class="mt-6 text-ink-soft">New guides are coming soon.</p>
+    )}
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-6">
+    <h2 class="text-2xl font-bold sm:text-3xl">Browse by topic</h2>
+    <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+      {CATEGORIES.map((c) => (
+        <a href={`/category/${c.slug}/`} class="rounded-3xl border border-sand-dark bg-white p-5 text-ink no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-clay hover:shadow-md">
+          <span class="text-3xl" aria-hidden="true">{c.icon}</span>
+          <h3 class="mt-2 text-lg font-bold">{c.name}</h3>
+          <p class="mt-1 hidden text-sm text-ink-soft sm:block">{c.blurb}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4"><RegistryCallout /></div>
+</BaseLayout>

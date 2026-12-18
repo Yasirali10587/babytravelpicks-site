@@ -78,6 +78,29 @@ import SafetyNote from '../../components/SafetyNote.astro';
 - `ProsCons`, `ChecklistBox`, `AffiliateLink`
 - `SafetyNote`: use it for ANY car seat, crib or sleep safety statement. It needs `sourceName` and `sourceUrl`, so every safety line links to the manufacturer.
 
+## Pictures and photos
+
+All pictures are listed in `src/data/photos.ts` (homepage hero and one per topic). The article hero is set in each article's top block.
+Right now these are **original illustrations**. To use real free photos from Unsplash or Pexels:
+
+1. Download a photo and save it over the matching file in `src/assets/photos/` (same name, `.jpg`, at least 1500 px wide).
+   Slots: `hero.jpg` (portrait, 5:6), and for topics `travel-strollers`, `travel-car-seats`, `travel-cribs`, `baby-carriers`, `diaper-bags`, `checklists` (landscape, 3:2).
+2. In `src/data/photos.ts`, add a `credit` for that photo (photographer, photographer page, source, photo page) and rewrite `alt` to describe the real photo.
+3. For an article, save the photo in `src/assets/heroes/`, set `heroImage`, `heroImageAlt` and `heroCredit` in the article's top block.
+
+The `/credits/` page is built from this data. Astro makes the small AVIF/WebP versions for you. Only use photos with a free licence, and no brand logos or people who look like they are in an ad.
+
+## Topics and empty pages
+
+A topic (category) only shows up in the menu, footer, homepage, chips and sitemap when it has at least one article. Add an article with that `category` and everything appears by itself.
+
+## Top picks on the homepage
+
+Edit `src/data/top-picks.ts`. Replace the example products with the real ones you recommend.
+- `link`: your affiliate link. The button stays hidden while it starts with `AMAZON_LINK_`.
+- `image`: only an Amazon SiteStripe image link, or a file from the brand's official press kit (save it in `src/assets/products/`). Never save images from Amazon pages.
+- No prices.
+
 ## Rules built into the site
 
 - Footer on every page: "As an Amazon Associate I earn from qualifying purchases."

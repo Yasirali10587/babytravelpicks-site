@@ -1,11 +1,15 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
+import { getActiveCategories } from '../lib/content';
+import { catStyle } from '../lib/site';
+
+// Menus only list topics that already have an article.
+const cats = await getActiveCategories();
+const short = (n: string) => n.replace(/^Travel /, '');
 const links = [
   { href: '/blog/', label: 'All Guides' },
-  { href: '/category/travel-strollers/', label: 'Strollers' },
-  { href: '/category/travel-car-seats/', label: 'Car Seats' },
-  { href: '/category/checklists/', label: 'Checklists' },
+  ...cats.slice(0, 3).map((c) => ({ href: `/category/${c.slug}/`, label: short(c.name) })),
   { href: '/about/', label: 'About' },
 ];
 const path = Astro.url.pathname;
@@ -19,14 +23,21 @@ const active = (h: string) => path === h || (h !== '/' && path.startsWith(h));
         <a href={l.href} aria-current={active(l.href) ? 'page' : undefined}
            class:list={['rounded-full px-3.5 py-2 text-sm font-semibold no-underline transition-colors', active(l.href) ? 'bg-accent-soft text-accent-dark' : 'text-ink hover:bg-sand']}>{l.label}</a>
       ))}
-      <a href="/blog/" class="btn btn-primary ml-2 !min-h-10 !px-4 !py-2 !text-sm"><Icon name="search" size={16} /> Find a guide</a>
+      <a href="/blog/" class="btn btn-primary ml-2 !min-h-10 !px-4 !py-2 !text-sm">Browse guides <Icon name="arrow" size={16} /></a>
     </nav>
-    <details class="group relative md:hidden">
-      <summary class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface" aria-label="Open menu">
-        <Icon name="menu" size={22} />
+    <details class="md:hidden">
+      <summary class="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-3 text-sm font-bold" aria-label="Open menu">
+        Menu <Icon name="menu" size={20} />
       </summary>
-      <nav aria-label="Mobile" class="absolute right-0 mt-3 w-64 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-lift)]">
-        {links.map((l) => <a href={l.href} class="block rounded-xl px-4 py-3 font-semibold text-ink no-underline hover:bg-sand">{l.label}</a>)}
+      <nav aria-label="Mobile" class="fixed inset-x-3 top-[4.25rem] z-50 rounded-3xl border border-line bg-surface p-3 shadow-[var(--shadow-lift)]">
+        <a href="/blog/" class="flex items-center justify-between rounded-2xl bg-accent px-4 py-3.5 font-bold text-white no-underline">All guides <Icon name="arrow" size={18} /></a>
+        {cats.length > 0 && <p class="eyebrow px-2 pb-1 pt-4">Topics</p>}
+        <ul class="grid gap-1.5">
+          {cats.map((c) => (
+            <li><a href={`/category/${c.slug}/`} style={catStyle(c)} class="cat-soft flex items-center gap-3 rounded-2xl px-4 py-3 font-semibold no-underline"><Icon name={c.icon} size={20} />{c.name}</a></li>
+          ))}
+        </ul>
+        <a href="/about/" class="mt-2 block rounded-2xl px-4 py-3 font-semibold text-ink no-underline hover:bg-sand">About &amp; how we research</a>
       </nav>
     </details>
   </div>

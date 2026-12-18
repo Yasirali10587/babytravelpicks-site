@@ -1,27 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
-import heroArt from '../assets/illustrations/hero-home.svg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import RegistryCallout from '../components/RegistryCallout.astro';
 import NewsletterCta from '../components/NewsletterCta.astro';
+import TopPicks from '../components/TopPicks.astro';
+import ChecklistHighlight from '../components/ChecklistHighlight.astro';
+import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
-import { CATEGORIES, SITE } from '../lib/site';
+import { SITE, catStyle } from '../lib/site';
+import { getArticles, getActiveCategories } from '../lib/content';
+import { photos } from '../data/photos';
+import { topPicks } from '../data/top-picks';
 
-const all = (await getCollection('articles')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const latest = all.slice(0, 7);
-const [featured, ...rest] = latest;
-const hasArticle = (slug: string) => all.some((a) => a.id === slug);
-const countIn = (cat: string) => all.filter((a) => a.data.category === cat).length;
+const all = await getArticles();
+const [featured, ...rest] = all.slice(0, 7);
+const activeCats = await getActiveCategories();
+const checklist = all.find((a) => a.data.category === 'checklists');
 
-// "Start here" cards. A card is only a link once there is something to read.
+// "Start here" cards only exist for things that are live. Nothing says "coming soon".
+const flying = all.find((a) => a.id === 'baby-travel-checklist-flight-with-a-baby');
 const startHere = [
-  { title: 'Flying with a baby', blurb: 'What to pack and what to expect at the airport.', icon: 'plane', href: hasArticle('baby-travel-checklist-flight-with-a-baby') ? '/articles/baby-travel-checklist-flight-with-a-baby/' : undefined },
-  { title: 'Road trips with a baby', blurb: 'Stops, sleep and snacks for the long drive.', icon: 'route', href: undefined },
-  { title: 'Choosing a travel stroller', blurb: 'What to look for before you pick one.', icon: 'baby', href: countIn('travel-strollers') ? '/category/travel-strollers/' : undefined },
-  { title: 'Choosing a travel car seat', blurb: 'How to read the label and your airline’s rules.', icon: 'car', href: countIn('travel-car-seats') ? '/category/travel-car-seats/' : undefined },
-];
+  flying && { title: 'Flying with a baby', blurb: 'What to pack and what to expect at the airport.', icon: 'plane', href: `/articles/${flying.id}/` },
+  ...activeCats.filter((c) => c.slug === 'travel-strollers' || c.slug === 'travel-car-seats').map((c) => ({
+    title: `Choosing: ${c.name.replace('Travel ', 'travel ').toLowerCase()}`, blurb: c.blurb, icon: c.icon, href: `/category/${c.slug}/`,
+  })),
+].filter(Boolean) as { title: string; blurb: string; icon: string; href: string }[];
 
 const trust = [
   { icon: 'research', title: 'We research, we are upfront', text: 'We read manufacturer specs and manuals and compare independent reviews. We say plainly when we have not tested something ourselves.' },
@@ -39,98 +42,118 @@ const jsonLd = [
   title="BabyTravelPicks: Calm Baby Travel Gear Guides for New Parents"
   fullTitle
   description="Clear, honest guides to travel strollers, car seats, travel cribs, carriers, diaper bags and packing checklists for new and expecting parents in the US and UK."
+  image="/og/default.png"
   jsonLd={jsonLd}
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.1fr_0.9fr] md:pb-20 md:pt-16">
+  <!-- HERO -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-accent-soft via-canvas to-canvas">
+    <div aria-hidden="true" class="absolute -left-24 top-24 h-72 w-72 rounded-full bg-sun/40 blur-3xl"></div>
+    <div aria-hidden="true" class="absolute -right-20 top-0 h-80 w-80 rounded-full bg-coral-soft blur-3xl"></div>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-8 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-24 md:pt-16">
       <div>
-        <p class="eyebrow">For new &amp; expecting parents · US &amp; UK</p>
-        <h1 class="mt-4 text-[2.5rem] font-semibold leading-[1.05] sm:text-6xl">Baby travel gear, explained calmly.</h1>
-        <p class="mt-5 max-w-xl text-lg text-muted">Plain-English guides to strollers, car seats, cribs, carriers and packing lists, so you can pack with confidence and enjoy the trip.</p>
-        <a href="/blog/" class="mt-8 flex max-w-xl items-center gap-3 rounded-full border border-line bg-surface p-2 pl-5 text-left text-muted no-underline shadow-[var(--shadow-soft)] transition hover:border-accent hover:shadow-[var(--shadow-lift)]">
-          <Icon name="search" size={20} class="shrink-0 text-accent" />
-          <span class="flex-1 truncate text-[0.95rem]">Search guides: travel strollers, car seats…</span>
-          <span class="btn btn-primary !min-h-11 !px-5">Browse guides</span>
-        </a>
-        <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink">
-          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> No paid rankings</li>
-          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> Pros and cons, always</li>
-          <li class="flex items-center gap-1.5"><Icon name="check" size={16} class="text-accent" /> Clear affiliate disclosure</li>
-        </ul>
+        <p class="hero-in inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-accent-dark shadow-[var(--shadow-soft)]">
+          <Icon name="plane" size={14} /> For new &amp; expecting parents
+        </p>
+        <h1 class="hero-in-2 mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.4rem]">
+          Travel with your baby, <span class="marker">calmly.</span>
+        </h1>
+        <p class="hero-in-3 mt-5 max-w-lg text-lg text-ink/75 sm:text-xl">Honest guides to strollers, car seats, cribs, carriers and packing lists, so you can pack with confidence and enjoy the trip.</p>
+        <p class="hero-in-3 mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a href="/blog/" class="btn btn-primary !min-h-14 !px-8 !text-base">Read the travel guides <Icon name="arrow" size={18} /></a>
+          <span class="text-sm font-semibold text-muted">Free to read · No paid rankings</span>
+        </p>
       </div>
-      <div class="mx-auto w-full max-w-md md:max-w-none">
-        <Image src={heroArt} alt="Illustration of a baby stroller on a green hill, with a suitcase, clouds and an airplane in a soft sky" width={640} height={600} loading="eager" fetchpriority="high" class="h-auto w-full" />
+
+      <div class="relative mx-auto w-full max-w-md md:max-w-none">
+        <div class="hero-in-2 overflow-hidden rounded-[2.5rem] bg-sand shadow-[var(--shadow-lift)] ring-8 ring-white md:rounded-[3rem]">
+          <Photo photo={photos.hero} width={760} height={900} widths={[380, 560, 760, 1000]} sizes="(min-width: 768px) 460px, 90vw" loading="eager" fetchpriority="high" class="aspect-[5/6] h-auto w-full object-cover" />
+        </div>
+        {topPicks.length > 0 && (
+          <a href="#top-picks" class="card float-slow absolute -left-1 bottom-8 flex items-center gap-3 p-3 pr-5 text-ink no-underline sm:-left-8 sm:bottom-14">
+            <span class="cat-soft flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={catStyle(topPicks[0].tone)}><Icon name="baby" size={22} /></span>
+            <span><span class="badge-top !px-2 !py-0.5 !text-[0.65rem]">Top pick</span><span class="mt-1 block text-sm font-bold leading-tight">Travel stroller</span></span>
+          </a>
+        )}
+        {checklist && (
+          <a href={`/articles/${checklist.id}/`} class="card float-slower absolute -right-1 top-6 flex items-center gap-3 p-3 pr-5 text-ink no-underline sm:-right-6 sm:top-10">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sun/50 text-ink"><Icon name="list" size={22} /></span>
+            <span><span class="block text-xs font-bold uppercase tracking-wider text-accent">Free</span><span class="block text-sm font-bold leading-tight">Packing checklist</span></span>
+          </a>
+        )}
       </div>
     </div>
   </section>
 
-  <!-- Start here -->
-  <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="start-here">
-    <h2 id="start-here" class="text-2xl font-semibold sm:text-3xl">Start here</h2>
-    <p class="mt-1 text-muted">The questions most parents ask first.</p>
-    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {startHere.map((s) => {
-        const Tag = s.href ? 'a' : 'div';
-        return (
-          <Tag href={s.href} class:list={['card flex flex-col p-5 text-ink no-underline', !s.href && 'border-dashed shadow-none']}>
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Icon name={s.icon} size={22} /></span>
-            <h3 class="mt-4 font-serif text-lg font-semibold leading-snug">{s.title}</h3>
-            <p class="mt-1 flex-1 text-sm text-muted">{s.blurb}</p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-accent">
-              {s.href ? <>Read the guide <Icon name="arrow" size={16} /></> : <span class="rounded-full bg-sand px-3 py-1 text-xs text-muted">Coming soon</span>}
-            </span>
-          </Tag>
-        );
-      })}
-    </div>
-  </section>
+  <div class="space-y-24 pb-4 pt-6 sm:space-y-28">
+    <TopPicks />
+    <ChecklistHighlight />
 
-  <!-- Categories -->
-  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="topics">
-    <h2 id="topics" class="text-2xl font-semibold sm:text-3xl">Browse by topic</h2>
-    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-      {CATEGORIES.map((c) => (
-        <a href={`/category/${c.slug}/`} class="card flex flex-col p-4 text-ink no-underline sm:p-6">
-          <span class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-accent"><Icon name={c.icon} size={22} /></span>
-          <h3 class="mt-4 font-serif text-lg font-semibold leading-snug">{c.name}</h3>
-          <p class="mt-1 hidden text-sm text-muted sm:block">{c.blurb}</p>
-        </a>
-      ))}
-    </div>
-  </section>
+    {startHere.length >= 2 && (
+      <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="start-here">
+        <h2 id="start-here" class="reveal text-3xl font-semibold sm:text-4xl">Start here</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {startHere.map((s) => (
+            <a href={s.href} class="card reveal flex flex-col p-5 text-ink no-underline">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Icon name={s.icon} size={22} /></span>
+              <h3 class="mt-4 font-serif text-lg font-semibold leading-snug">{s.title}</h3>
+              <p class="mt-1 flex-1 text-sm text-muted">{s.blurb}</p>
+              <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-accent">Read the guide <Icon name="arrow" size={16} /></span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
-  <!-- Latest guides -->
-  <section class="mx-auto mt-20 max-w-6xl px-4 sm:px-6" aria-labelledby="latest">
-    <div class="flex items-end justify-between gap-4">
-      <h2 id="latest" class="text-2xl font-semibold sm:text-3xl">Latest guides</h2>
-      <a href="/blog/" class="inline-flex items-center gap-1 text-sm font-bold text-accent no-underline hover:underline">All guides <Icon name="arrow" size={16} /></a>
-    </div>
-    {featured ? (
-      <div class="mt-6 space-y-6">
-        <ArticleCard article={featured} featured />
-        {rest.length > 0 && <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{rest.map((a) => <ArticleCard article={a} />)}</div>}
+    {activeCats.length > 0 && (
+      <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="topics">
+        <h2 id="topics" class="reveal text-3xl font-semibold sm:text-4xl">Browse by topic</h2>
+        <div class:list={['mt-6 grid grid-cols-1 gap-5', activeCats.length === 1 ? '' : 'sm:grid-cols-2 lg:grid-cols-3']}>
+          {activeCats.map((c) => (
+            <a href={`/category/${c.slug}/`} style={catStyle(c)} class:list={['card card-hover reveal cat-soft group overflow-hidden text-[var(--cat-fg)] no-underline', activeCats.length === 1 && 'md:grid md:grid-cols-[1.2fr_1fr] md:items-center']}>
+              <div class="overflow-hidden">
+                <Photo photo={photos.categories[c.slug]} width={640} height={400} widths={[360, 640, 900]} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" class="aspect-[8/5] h-auto w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              </div>
+              <div class:list={['p-5', activeCats.length === 1 && 'md:p-10']}>
+                <p class="flex items-center gap-2 font-serif text-xl font-semibold"><Icon name={c.icon} size={22} /> {c.name}</p>
+                <p class="mt-1 text-sm opacity-90">{c.blurb}</p>
+                <span class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold">Explore <Icon name="arrow" size={16} /></span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mx-auto max-w-6xl px-4 sm:px-6" aria-labelledby="latest">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="latest" class="reveal text-3xl font-semibold sm:text-4xl">Latest guides</h2>
+        <a href="/blog/" class="inline-flex items-center gap-1 text-sm font-bold text-accent no-underline hover:underline">All guides <Icon name="arrow" size={16} /></a>
       </div>
-    ) : <p class="mt-6 text-muted">New guides are on the way.</p>}
-  </section>
+      {featured ? (
+        <div class="mt-6 space-y-6">
+          <div class="reveal"><ArticleCard article={featured} featured /></div>
+          {rest.length > 0 && <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{rest.map((a) => <div class="reveal"><ArticleCard article={a} /></div>)}</div>}
+        </div>
+      ) : <p class="mt-6 text-muted">New guides are on the way.</p>}
+    </section>
 
-  <!-- Why trust us -->
-  <section class="mt-20 bg-sand/70 py-16" aria-labelledby="trust">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <p class="eyebrow">Why trust us</p>
-      <h2 id="trust" class="mt-2 max-w-2xl text-2xl font-semibold sm:text-4xl">Honest guides that put parents first</h2>
-      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {trust.map((t) => (
-          <div>
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-accent shadow-[var(--shadow-soft)]"><Icon name={t.icon} size={22} /></span>
-            <h3 class="mt-4 font-serif text-lg font-semibold">{t.title}</h3>
-            <p class="mt-2 text-sm text-muted">{t.text}</p>
-          </div>
-        ))}
+    <section class="bg-ink py-16 text-white sm:py-20" aria-labelledby="trust">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <p class="eyebrow !text-sun">Why trust us</p>
+        <h2 id="trust" class="mt-2 max-w-2xl text-3xl font-semibold !text-white sm:text-4xl">Honest guides that put parents first</h2>
+        <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {trust.map((t) => (
+            <div class="reveal">
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-sun"><Icon name={t.icon} size={24} /></span>
+              <h3 class="mt-4 font-serif text-lg font-semibold !text-white">{t.title}</h3>
+              <p class="mt-2 text-sm text-white/75">{t.text}</p>
+            </div>
+          ))}
+        </div>
+        <p class="mt-10"><a href="/about/" class="btn bg-white !text-ink hover:bg-sand">How we research <Icon name="arrow" size={16} /></a></p>
       </div>
-      <p class="mt-10"><a href="/about/" class="btn btn-ghost">How we research <Icon name="arrow" size={16} /></a></p>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <RegistryCallout />

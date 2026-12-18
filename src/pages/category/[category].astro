@@ -1,22 +1,27 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import CategoryChips from '../../components/CategoryChips.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Photo from '../../components/Photo.astro';
 import Icon from '../../components/Icon.astro';
-import { CATEGORIES, SITE } from '../../lib/site';
+import { SITE, catStyle } from '../../lib/site';
+import { getArticles, getActiveCategories } from '../../lib/content';
+import { photos } from '../../data/photos';
 
+// Only topics that have at least one article get a page (so no empty pages, and none in the sitemap).
 export const getStaticPaths = (async () => {
-  const all = (await getCollection('articles')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return CATEGORIES.map((category) => ({
+  const all = await getArticles();
+  const active = await getActiveCategories();
+  return active.map((category) => ({
     params: { category: category.slug },
     props: { category, articles: all.filter((a) => a.data.category === category.slug) },
   }));
 }) satisfies GetStaticPaths;
 
 const { category, articles } = Astro.props;
+const photo = photos.categories[category.slug];
 const title = `${category.name}: Guides for Parents`;
 const description = `${category.blurb} Browse our ${category.name.toLowerCase()} guides for new and expecting parents.`;
 const jsonLd = [
@@ -29,16 +34,21 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'All guides', href: '/blog/' }, { name: category.name }]} />
-    <div class="mt-5 flex items-center gap-4">
-      <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Icon name={category.icon} size={28} /></span>
-      <h1 class="text-4xl font-semibold sm:text-5xl">{category.name}</h1>
+  <section style={catStyle(category)} class="cat-soft">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 md:grid-cols-[1.1fr_0.9fr]">
+      <div class="hero-in">
+        <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'All guides', href: '/blog/' }, { name: category.name }]} />
+        <p class="mt-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/70"><Icon name={category.icon} size={28} /></p>
+        <h1 class="mt-4 text-4xl font-semibold !text-[var(--cat-fg)] sm:text-5xl">{category.name}</h1>
+        <p class="mt-3 max-w-lg text-lg opacity-90">{category.blurb}</p>
+      </div>
+      <div class="hero-in-2 overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)]">
+        <Photo photo={photo} width={720} height={480} widths={[400, 720, 1000]} sizes="(min-width: 768px) 480px, 100vw" loading="eager" fetchpriority="high" class="aspect-[3/2] h-auto w-full object-cover" />
+      </div>
     </div>
-    <p class="mt-4 max-w-2xl text-lg text-muted">{category.blurb}</p>
-    <div class="mt-8"><CategoryChips active={category.slug} /></div>
-    {articles.length > 0
-      ? <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{articles.map((a) => <ArticleCard article={a} headingLevel="h2" />)}</div>
-      : <div class="card mt-10 p-8 text-center"><p class="font-serif text-xl font-semibold">Guides for this topic are coming soon.</p><p class="mt-2 text-muted">In the meantime, <a href="/blog/" class="font-semibold text-accent underline">browse all guides</a>.</p></div>}
+  </section>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <CategoryChips active={category.slug} />
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{articles.map((a) => <ArticleCard article={a} headingLevel="h2" />)}</div>
   </div>
 </BaseLayout>

@@ -23,6 +23,13 @@ const articles = defineCollection({
       // Image file inside src/assets, e.g. ../../assets/heroes/my-article.jpg
       heroImage: image(),
       heroImageAlt: z.string().min(5, 'Write real alt text for the hero image.'),
+      // Photo credit (shown on the article and on /credits/). Leave out for your own pictures.
+      heroCredit: z.object({
+        author: z.string(),
+        authorUrl: z.string().url(),
+        source: z.enum(['Unsplash', 'Pexels']),
+        url: z.string().url(),
+      }).optional(),
       // Optional extras
       quickPicks: z.array(quickPick).max(3).optional(),
       faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),

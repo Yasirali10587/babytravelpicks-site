@@ -1,0 +1,19 @@
+---
+// One place that turns a photo into fast, modern-format <picture> markup (AVIF + WebP + fallback).
+import { Picture } from 'astro:assets';
+import type { Photo } from '../data/photos';
+interface Props {
+  photo: Photo;
+  width: number;
+  height: number;
+  sizes: string;
+  widths?: number[];
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  alt?: string;
+}
+const { photo, width, height, sizes, widths = [400, 700, 1000, 1400], loading = 'lazy', fetchpriority, class: className, alt } = Astro.props;
+---
+<Picture src={photo.src} alt={alt ?? photo.alt} width={width} height={height} sizes={sizes} widths={widths}
+  formats={['avif', 'webp']} quality={72} loading={loading} fetchpriority={fetchpriority} decoding="async" class={className} />

@@ -1,0 +1,45 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Photo from '../components/Photo.astro';
+import { getArticles } from '../lib/content';
+import { photos, type Photo as PhotoT } from '../data/photos';
+import { categoryBySlug } from '../lib/site';
+
+const articles = await getArticles();
+const rows: { label: string; photo: PhotoT }[] = [
+  { label: 'Homepage hero', photo: photos.hero },
+  ...Object.entries(photos.categories).map(([slug, photo]) => ({ label: `Topic: ${categoryBySlug(slug)?.name ?? slug}`, photo: photo as PhotoT })),
+  ...articles.map((a) => ({
+    label: `Guide: ${a.data.title}`,
+    photo: { src: a.data.heroImage, alt: a.data.heroImageAlt, credit: a.data.heroCredit } as PhotoT,
+  })),
+];
+---
+<PageLayout
+  title="Photo Credits"
+  heading="Photo credits"
+  lead="Thank you to the photographers who share their work for free."
+  description="Credits and licences for the photos, illustrations, icons and fonts used on BabyTravelPicks."
+>
+  <h2>Pictures on this site</h2>
+  <p>Any photos on this site come from Unsplash or Pexels and are used under their free licences (<a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a>, <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels License</a>). Credit is not required by those licences, but we give it anyway. Pictures without a photographer named below are original illustrations.</p>
+  <ul class="not-prose mt-6 space-y-4">
+    {rows.map((r) => (
+      <li class="card flex items-center gap-4 p-3 sm:p-4">
+        <Photo photo={r.photo} width={160} height={110} widths={[160, 320]} sizes="120px" class="h-20 w-28 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36" />
+        <div class="min-w-0 text-sm">
+          <p class="font-semibold text-ink">{r.label}</p>
+          {r.photo.credit
+            ? <p class="mt-1 text-muted">Photo by <a href={r.photo.credit.authorUrl} target="_blank" rel="noopener" class="font-semibold text-accent underline">{r.photo.credit.author}</a> on <a href={r.photo.credit.url} target="_blank" rel="noopener" class="font-semibold text-accent underline">{r.photo.credit.source}</a></p>
+            : <p class="mt-1 text-muted">Original illustration made for BabyTravelPicks.</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+  <h2>Illustrations, icons and fonts</h2>
+  <ul>
+    <li>Illustrations are original drawings made for this site.</li>
+    <li>Icons are from <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC licence).</li>
+    <li>Fonts: Plus Jakarta Sans and Fraunces (SIL Open Font License), self-hosted.</li>
+  </ul>
+</PageLayout>

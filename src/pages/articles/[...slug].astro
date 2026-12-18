@@ -96,6 +96,9 @@ if (data.bestOfList && picks.length > 0) {
       <Picture src={data.heroImage} alt={data.heroImageAlt} formats={['avif', 'webp']} widths={[640, 960, 1280]} sizes="(min-width: 1152px) 1088px, 100vw"
         width={1280} height={720} loading="eager" fetchpriority="high" class="aspect-[16/9] h-auto w-full object-cover" />
     </div>
+    {data.heroCredit && (
+      <p class="mt-2 text-xs text-muted">Photo by <a href={data.heroCredit.authorUrl} target="_blank" rel="noopener" class="underline">{data.heroCredit.author}</a> on <a href={data.heroCredit.url} target="_blank" rel="noopener" class="underline">{data.heroCredit.source}</a>. <a href="/credits/" class="underline">All credits</a></p>
+    )}
 
     {picks.length > 0 && <div class="mt-8"><QuickPicks picks={picks} /></div>}
 

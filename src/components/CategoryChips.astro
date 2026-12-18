@@ -1,15 +1,21 @@
 ---
-// "Filter by category": real links to the category pages, so it works without JavaScript and is crawlable.
-import { CATEGORIES } from '../lib/site';
+// "Filter by category": real links to category pages (works without JavaScript, crawlable).
+// Lists only topics that have articles.
+import { getActiveCategories } from '../lib/content';
+import { catStyle } from '../lib/site';
 interface Props { active?: string }
 const { active } = Astro.props;
+const cats = await getActiveCategories();
 const chip = 'inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold no-underline transition-colors';
 ---
-<nav aria-label="Filter guides by category" class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-  <ul class="flex gap-2 whitespace-nowrap sm:flex-wrap">
-    <li><a href="/blog/" aria-current={!active ? 'page' : undefined} class:list={[chip, !active ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-ink hover:border-accent']}>All guides</a></li>
-    {CATEGORIES.map((c) => (
-      <li><a href={`/category/${c.slug}/`} aria-current={active === c.slug ? 'page' : undefined} class:list={[chip, active === c.slug ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-ink hover:border-accent']}>{c.name}</a></li>
-    ))}
-  </ul>
-</nav>
+{cats.length > 1 && (
+  <nav aria-label="Filter guides by category" class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <ul class="flex gap-2 whitespace-nowrap sm:flex-wrap">
+      <li><a href="/blog/" aria-current={!active ? 'page' : undefined} class:list={[chip, !active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:border-ink']}>All guides</a></li>
+      {cats.map((c) => (
+        <li><a href={`/category/${c.slug}/`} style={catStyle(c)} aria-current={active === c.slug ? 'page' : undefined}
+          class:list={[chip, active === c.slug ? 'cat-soft border-[var(--cat-fg)] ring-2 ring-[var(--cat-fg)]' : 'cat-soft border-transparent hover:border-[var(--cat-fg)]']}>{c.name}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}

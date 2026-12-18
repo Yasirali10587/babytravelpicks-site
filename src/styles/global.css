@@ -12,6 +12,10 @@
   --color-accent: #3d6b55;     /* sage: 6:1 with white text */
   --color-accent-dark: #2e5543;
   --color-accent-soft: #e6efe9;
+  --color-coral: #c9402b;      /* bright warm accent: white text 4.9:1 */
+  --color-coral-dark: #a93221;
+  --color-coral-soft: #fde8e2;
+  --color-sun: #f7c85a;
   --color-con: #9a4b3b;        /* soft terracotta, only for "cons" */
   --color-con-soft: #f8ece8;
 
@@ -37,8 +41,10 @@
   min-height: 46px; padding: .7rem 1.35rem; border-radius: 9999px; font-weight: 700; font-size: .95rem;
   text-decoration: none !important; transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.btn-primary { background: var(--color-accent); color: #fff !important; box-shadow: 0 6px 16px -8px rgb(61 107 85 / .6); }
-.btn-primary:hover { background: var(--color-accent-dark); transform: translateY(-1px); }
+.btn-primary { background: var(--color-coral); color: #fff !important; box-shadow: 0 8px 20px -10px rgb(201 64 43 / .7); }
+.btn-primary:hover { background: var(--color-coral-dark); transform: translateY(-2px); }
+.btn-brand { background: var(--color-accent); color: #fff !important; box-shadow: 0 6px 16px -8px rgb(61 107 85 / .6); }
+.btn-brand:hover { background: var(--color-accent-dark); transform: translateY(-1px); }
 .btn-ghost { background: var(--color-surface); color: var(--color-ink) !important; border: 1px solid var(--color-line); }
 .btn-ghost:hover { border-color: var(--color-accent); transform: translateY(-1px); }
 
@@ -76,3 +82,34 @@ summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 details[open] > summary .chev { transform: rotate(180deg); }
 .chev { transition: transform .2s ease; }
+
+/* ---------- Colour per topic ---------- */
+.cat-soft { background: var(--cat-bg); color: var(--cat-fg); }
+.cat-text { color: var(--cat-fg); }
+
+/* ---------- Badges ---------- */
+.badge-top { display: inline-flex; align-items: center; gap: .35rem; background: var(--color-coral); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: .3rem .7rem; border-radius: 9999px; }
+.marker { background: linear-gradient(transparent 62%, var(--color-sun) 62% 92%, transparent 92%); padding: 0 .1em; }
+
+/* ---------- Motion (CSS only, off for reduced-motion users) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .float-slow { animation: float-y 6s ease-in-out infinite; }
+  .float-slower { animation: float-y 7.5s ease-in-out -2s infinite; }
+  .hero-in { animation: fade-in .7s ease-out both; }
+  .hero-in-2 { animation: fade-in .7s .12s ease-out both; }
+  .hero-in-3 { animation: fade-in .7s .24s ease-out both; }
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+}
+
+/* ---------- Print: make the checklist printable ---------- */
+@media print {
+  header, footer, nav, .no-print, [data-affiliate-disclosure] + * img { display: none !important; }
+  body { background: #fff; }
+  .card, .prose { box-shadow: none !important; }
+  details:not([open]) > *:not(summary) { display: block; }
+}

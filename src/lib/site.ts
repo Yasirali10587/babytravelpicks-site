@@ -23,19 +23,23 @@ export const SITE = {
 
 export const AFFILIATE_REL = 'sponsored nofollow noopener';
 
+// Each topic has its own soft colour (bg = background, fg = dark text that passes WCAG AA on it).
 export const CATEGORIES = [
-  { slug: 'travel-strollers', name: 'Travel Strollers', icon: 'baby', blurb: 'Light, compact strollers that fold small and cope with airports.' },
-  { slug: 'travel-car-seats', name: 'Travel Car Seats', icon: 'car', blurb: 'Car seat guides for trips, rentals and taxis.' },
-  { slug: 'travel-cribs', name: 'Travel Cribs', icon: 'bed', blurb: 'Portable sleep options for hotels and relatives’ homes.' },
-  { slug: 'baby-carriers', name: 'Baby Carriers', icon: 'heart', blurb: 'Hands-free ways to get through the airport and the sights.' },
-  { slug: 'diaper-bags', name: 'Diaper Bags', icon: 'backpack', blurb: 'Bags that keep everything easy to find on the go.' },
-  { slug: 'checklists', name: 'Travel Checklists', icon: 'list', blurb: 'Simple packing lists so nothing important gets left behind.' },
+  { slug: 'travel-strollers', name: 'Travel Strollers', icon: 'baby', blurb: 'Light, compact strollers that fold small and cope with airports.', bg: '#e4eef9', fg: '#1f4a73' },
+  { slug: 'travel-car-seats', name: 'Travel Car Seats', icon: 'car', blurb: 'Car seat guides for trips, rentals and taxis.', bg: '#fde9da', fg: '#7d4017' },
+  { slug: 'travel-cribs', name: 'Travel Cribs', icon: 'bed', blurb: 'Portable sleep options for hotels and relatives’ homes.', bg: '#ece8f8', fg: '#443a82' },
+  { slug: 'baby-carriers', name: 'Baby Carriers', icon: 'heart', blurb: 'Hands-free ways to get through the airport and the sights.', bg: '#fbe5ec', fg: '#842944' },
+  { slug: 'diaper-bags', name: 'Diaper Bags', icon: 'backpack', blurb: 'Bags that keep everything easy to find on the go.', bg: '#fbf0c9', fg: '#664e0a' },
+  { slug: 'checklists', name: 'Travel Checklists', icon: 'list', blurb: 'Simple packing lists so nothing important gets left behind.', bg: '#e0f0e5', fg: '#25503a' },
 ] as const;
 
 export const CATEGORY_SLUGS = CATEGORIES.map((c) => c.slug) as [
   (typeof CATEGORIES)[number]['slug'],
   ...(typeof CATEGORIES)[number]['slug'][],
 ];
+
+/** Inline CSS variables for a category's soft colour. Use with the .cat-soft / .cat-text classes. */
+export const catStyle = (c: { bg: string; fg: string }) => `--cat-bg:${c.bg};--cat-fg:${c.fg}`;
 
 export const categoryBySlug = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
 
